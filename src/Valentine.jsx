@@ -16,6 +16,7 @@ export default function Valentine() {
   const [noScale,  setNoScale]  = useState(1);
   const [noReady,  setNoReady]  = useState(false);
   const noBtnRef = useRef(null);
+  const cardRef  = useRef(null);
 
   /* Confetti */
   const [confetti, setConfetti] = useState([]);
@@ -26,10 +27,24 @@ export default function Valentine() {
     const timer = setTimeout(() => {
       const bw = noBtnRef.current?.offsetWidth  || 160;
       const bh = noBtnRef.current?.offsetHeight || 46;
-      setNoPos({
-        x: rand(24, window.innerWidth  - bw - 24),
-        y: rand(24, window.innerHeight - bh - 24),
-      });
+      const cardRect = cardRef.current?.getBoundingClientRect() || { left: 0, top: 0, right: 0, bottom: 0 };
+      const safeZone = 24;
+
+      let px, py;
+      for (let i = 0; i < 20; i++) {
+        px = rand(24, window.innerWidth  - bw - 24);
+        py = rand(24, window.innerHeight - bh - 24);
+
+        const overlapsCard = (
+          px < cardRect.right + safeZone &&
+          px + bw > cardRect.left - safeZone &&
+          py < cardRect.bottom + safeZone &&
+          py + bh > cardRect.top - safeZone
+        );
+        if (!overlapsCard) break;
+      }
+
+      setNoPos({ x: px, y: py });
       setNoReady(true);
     }, 600);
     return () => clearTimeout(timer);
@@ -54,14 +69,32 @@ export default function Valentine() {
     const bw  = (noBtnRef.current?.offsetWidth  || 160) * noScale;
     const bh  = (noBtnRef.current?.offsetHeight || 46)  * noScale;
     const pad = 28;
+    
+    // Check if Yes card exists to avoid overlap
+    const cardRect = cardRef.current?.getBoundingClientRect() || { left: 0, top: 0, right: 0, bottom: 0 };
+    const safeZone = 30; // Extra padding around the card
+
     let px, py;
 
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 25; i++) {
       px = rand(pad, window.innerWidth  - bw - pad);
       py = rand(pad, window.innerHeight - bh - pad);
+      
       const dx = px + bw / 2 - clientX;
       const dy = py + bh / 2 - clientY;
-      if (Math.sqrt(dx * dx + dy * dy) > 160) break;
+      
+      // Check if it's far enough from cursor (at least 160px)
+      const farFromCursor = Math.sqrt(dx * dx + dy * dy) > 160;
+
+      // Check if it's NOT overlapping with the card
+      const overlapsCard = (
+        px < cardRect.right + safeZone &&
+        px + bw > cardRect.left - safeZone &&
+        py < cardRect.bottom + safeZone &&
+        py + bh > cardRect.top - safeZone
+      );
+
+      if (farFromCursor && !overlapsCard) break;
     }
     setNoPos({ x: px, y: py });
   }, [noScale]);
@@ -117,7 +150,7 @@ export default function Valentine() {
 
       {/* ── QUESTION STAGE ── */}
       <div className={`val-stage${screen === "question" ? " visible" : ""}`}>
-        <div className="val-card">
+        <div className="val-card" ref={cardRef}>
           <span className="val-card-deco">💗</span>
           <div className="val-greeting">Hey, {userName}…</div>
           <div className="val-question">
