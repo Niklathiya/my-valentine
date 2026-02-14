@@ -1,0 +1,227 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,600&family=Lato:wght@300;400;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  overflow: hidden;
+  background: linear-gradient(135deg,#1a0010 0%,#3d0020 35%,#6b0032 65%,#1a0010 100%);
+  font-family: 'Lato', sans-serif;
+}
+
+@keyframes heartbeat {
+  0%,100%{ transform:scale(1); }
+  14%    { transform:scale(1.3); }
+  28%    { transform:scale(1); }
+  42%    { transform:scale(1.18); }
+  70%    { transform:scale(1); }
+}
+@keyframes popIn {
+  from { transform:scale(.65) translateY(40px); opacity:0; }
+  to   { transform:scale(1)   translateY(0);    opacity:1; }
+}
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(18px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes bounceIn {
+  from { transform:scale(.45); opacity:0; }
+  60%  { transform:scale(1.08); opacity:1; }
+  to   { transform:scale(1); opacity:1; }
+}
+@keyframes confettiFall {
+  0%   { transform:translate(0,0) rotate(0deg) scale(1); opacity:1; }
+  100% { transform:translate(var(--dx),var(--dy)) rotate(720deg) scale(.2); opacity:0; }
+}
+@keyframes pulse {
+  from { opacity:.65; }
+  to   { opacity:1; }
+}
+@keyframes shimmer {
+  0%,100% { background-position: 0% 50%; }
+  50%     { background-position: 100% 50%; }
+}
+
+.val-overlay {
+  position:fixed; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(10,0,8,.65);
+  backdrop-filter:blur(8px);
+  z-index:50;
+  transition:opacity .5s ease;
+}
+.val-overlay.hidden { opacity:0; pointer-events:none; }
+
+.val-popup {
+  background:linear-gradient(160deg,#fff0f4 0%,#ffe4ec 100%);
+  border:2px solid #f7a8b8;
+  border-radius:28px;
+  padding:52px 48px 44px;
+  width:min(440px,92vw);
+  text-align:center;
+  box-shadow:0 0 0 8px rgba(232,41,74,.08),0 30px 80px rgba(0,0,0,.55);
+  animation:popIn .6s cubic-bezier(.34,1.56,.64,1) both;
+  position:relative; overflow:hidden;
+}
+.val-popup::before {
+  content:'';
+  position:absolute; inset:0;
+  background:repeating-linear-gradient(45deg,rgba(247,168,184,.07) 0,rgba(247,168,184,.07) 1px,transparent 1px,transparent 13px);
+  pointer-events:none;
+}
+.val-popup-hearts { font-size:2rem; letter-spacing:.4rem; margin-bottom:10px; }
+.val-popup h1 {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.6rem,5vw,2.1rem);
+  color:#8b1a2f; line-height:1.25; margin-bottom:8px;
+}
+.val-popup p { color:#9b4060; font-size:.95rem; margin-bottom:28px; font-weight:300; }
+
+.val-input-wrap { position:relative; margin-bottom:24px; }
+.val-input-wrap input {
+  width:100%; padding:14px 20px 14px 48px;
+  border:2px solid #f7a8b8; border-radius:50px;
+  background:#fff8fa;
+  font-family:'Playfair Display',serif; font-size:1.05rem; color:#8b1a2f;
+  outline:none; transition:border-color .25s,box-shadow .25s;
+}
+.val-input-wrap input:focus { border-color:#e8294a; box-shadow:0 0 0 4px rgba(232,41,74,.12); }
+.val-input-wrap input::placeholder { color:#d4a0b0; }
+.val-input-icon {
+  position:absolute; left:16px; top:50%; transform:translateY(-50%);
+  font-size:1.1rem; pointer-events:none;
+}
+
+.val-btn-start {
+  background:linear-gradient(135deg,#e8294a 0%,#8b1a2f 100%);
+  color:#fff; border:none; border-radius:50px;
+  padding:14px 44px;
+  font-family:'Playfair Display',serif; font-size:1.05rem; font-style:italic;
+  cursor:pointer; width:100%;
+  box-shadow:0 6px 24px rgba(139,26,47,.4);
+  transition:transform .2s,box-shadow .2s;
+}
+.val-btn-start:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(139,26,47,.5); }
+.val-btn-start:active { transform:translateY(0); }
+
+/* ── STAGE ── */
+.val-stage {
+  position:fixed; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:10;
+  opacity:0; pointer-events:none;
+  transition:opacity .8s ease;
+}
+.val-stage.visible { opacity:1; pointer-events:auto; }
+
+.val-card {
+  background:linear-gradient(160deg,rgba(255,240,244,.96) 0%,rgba(255,220,232,.94) 100%);
+  border:2px solid rgba(247,168,184,.6);
+  border-radius:32px;
+  padding:clamp(36px,6vw,64px) clamp(28px,6vw,60px) clamp(32px,5vw,52px);
+  width:min(520px,92vw);
+  text-align:center;
+  box-shadow:0 0 0 10px rgba(232,41,74,.06),0 40px 100px rgba(0,0,0,.55);
+  backdrop-filter:blur(12px);
+  animation:fadeIn .7s ease both;
+  position:relative; overflow:hidden;
+}
+.val-card::before {
+  content:'';
+  position:absolute; inset:0;
+  background:repeating-linear-gradient(45deg,rgba(247,168,184,.055) 0,rgba(247,168,184,.055) 1px,transparent 1px,transparent 14px);
+  pointer-events:none;
+}
+
+.val-card-deco { font-size:3.2rem; margin-bottom:4px; animation:heartbeat 1.4s ease-in-out infinite; display:block; }
+.val-greeting  { font-family:'Playfair Display',serif; font-size:clamp(1rem,3vw,1.15rem); color:#b05070; margin-bottom:4px; font-weight:400; }
+.val-question  { font-family:'Playfair Display',serif; font-size:clamp(1.7rem,5.5vw,2.6rem); color:#8b1a2f; line-height:1.2; margin-bottom:8px; font-style:italic; }
+.val-sub       { font-size:.88rem; color:#c07090; font-weight:300; margin-bottom:36px; letter-spacing:.03em; }
+
+.val-btn-row { display:flex; gap:20px; justify-content:center; align-items:center; flex-wrap:wrap; }
+
+.val-btn-yes {
+  background:linear-gradient(135deg,#e8294a 0%,#c2143a 100%);
+  color:#fff; border:none; border-radius:50px;
+  padding:15px 52px;
+  font-family:'Playfair Display',serif; font-size:1.15rem; font-style:italic;
+  cursor:pointer;
+  box-shadow:0 6px 24px rgba(200,20,58,.45);
+  transition:transform .2s,box-shadow .2s;
+  letter-spacing:.03em;
+  position:relative; z-index:1;
+}
+.val-btn-yes:hover { transform:scale(1.07) translateY(-2px); box-shadow:0 14px 34px rgba(200,20,58,.55); }
+.val-btn-yes:active { transform:scale(.97); }
+
+/* ── NO BUTTON ── */
+.val-btn-no {
+  background:rgba(255,248,250,.85);
+  color:#8b1a2f;
+  border:2px solid #f7a8b8;
+  border-radius:50px;
+  padding:13px 32px;
+  font-family:'Lato',sans-serif; font-size:1rem; font-weight:300;
+  cursor:pointer;
+  position:fixed; z-index:25;
+  white-space:nowrap;
+  box-shadow:0 4px 16px rgba(0,0,0,.15);
+  transition:left .22s cubic-bezier(.34,1.56,.64,1),top .22s cubic-bezier(.34,1.56,.64,1),transform .35s ease,font-size .4s ease;
+  backdrop-filter:blur(4px);
+}
+/* .val-btn-no:hover { background:rgba(247,168,184,.2); } */
+
+/* ── YES SCREEN ── */
+.val-yes-screen {
+  position:fixed; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:30;
+  opacity:0; pointer-events:none;
+  transition:opacity .6s ease;
+}
+.val-yes-screen.visible { opacity:1; pointer-events:auto; }
+
+.val-yes-card {
+  background:linear-gradient(160deg,rgba(255,240,244,.97) 0%,rgba(255,220,235,.96) 100%);
+  border:2px solid rgba(247,168,184,.7);
+  border-radius:36px;
+  padding:clamp(44px,8vw,80px) clamp(36px,7vw,72px);
+  width:min(480px,92vw);
+  text-align:center;
+  box-shadow:0 0 0 14px rgba(232,41,74,.07),0 50px 120px rgba(0,0,0,.5);
+  animation:bounceIn .75s cubic-bezier(.34,1.56,.64,1) both;
+  position:relative; overflow:hidden;
+}
+.val-yes-card::before {
+  content:'';
+  position:absolute; inset:0;
+  background:repeating-linear-gradient(45deg,rgba(247,168,184,.06) 0,rgba(247,168,184,.06) 1px,transparent 1px,transparent 14px);
+  pointer-events:none;
+}
+
+.val-yes-emoji {
+  font-size:5rem; display:block; margin-bottom:16px;
+  animation:heartbeat 1s ease-in-out infinite;
+}
+.val-yes-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,6vw,3rem); color:#8b1a2f; font-style:italic; margin-bottom:10px;
+  background:linear-gradient(90deg,#e8294a,#8b1a2f,#e8294a);
+  background-size:200% auto;
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  animation:shimmer 2.5s linear infinite;
+}
+.val-yes-msg {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1rem,3vw,1.2rem); color:#b05070; line-height:1.7; font-weight:400;
+}
+.val-yes-hearts {
+  font-size:1.8rem; margin-top:22px; letter-spacing:.4rem;
+  animation:pulse 1.5s ease-in-out infinite alternate;
+  display:block;
+}
+
+/* ── CONFETTI ── */
+.val-confetti {
+  position:fixed; border-radius:50%; pointer-events:none; z-index:100;
+  animation:confettiFall var(--dur) ease-in forwards;
+}
